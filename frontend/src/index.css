@@ -1,0 +1,70 @@
+/* index.css - Style Global */
+
+/* On utilise une police plus moderne que Arial */
+body {
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f0f2f5; /* Un gris légèrement bleuté, plus pro */
+  margin: 0;
+  padding: 0;
+  color: #1a202c;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* Le sélecteur #root est important en React pour centrer l'app */
+#root {
+  width: 100%;
+  max-width: 900px; /* On élargit un peu pour plus de confort */
+  padding: 40px 20px;
+}
+
+/* --- AJOUT : Style pour la Navigation (Espace entre les liens) --- */
+nav {
+  display: flex;
+  justify-content: center; /* Centre le menu horizontalement */
+  gap: 30px;               /* Crée l'espace de 30px entre chaque lien */
+  margin-bottom: 40px;     /* Espace sous le menu */
+  padding: 15px;
+  background-color: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+nav a {
+  text-decoration: none;
+  color: #5555ff;          /* Ta couleur bleue actuelle */
+  font-weight: 600;
+  font-size: 1.1rem;
+  transition: color 0.2s;
+}
+
+nav a:hover {
+  color: #2d3748;          /* Change de couleur au survol */
+}
+
+/* --- FIN AJOUT --- */
+
+/* On garde ta classe container mais on l'améliore */
+.container {
+  margin: auto;
+  width: 100%;
+}
+
+/* Style pour les titres globaux */
+h1, h2 {
+  text-align: center;
+  color: #2d3748;
+  margin-bottom: 30px;
+}
+
+/* On prépare une classe utilitaire pour les textes importants */
+.text-red {
+  color: #e53e3e;
+  font-weight: bold;
+}
+
+/* Reset pour que les bordures ne cassent pas le design */
+* {
+  box-sizing: border-box;
+}
