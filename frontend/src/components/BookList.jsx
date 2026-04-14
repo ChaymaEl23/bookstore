@@ -1,40 +1,68 @@
 import { useState, useEffect } from "react";
-// On ajoute deleteBookApi ici
-import { getBooksApi, deleteBookApi } from "../api/booksApi"; 
+import { getBooksApi, deleteBookApi } from "../api/booksApi";
 import Bookcard from "./BookCard";
+import { Loader, RefreshCcw } from 'lucide-react';
 
-function Booklist() {
+function Booklist({ refreshKey = 0 }) {
     const [books, setBooks] = useState([]);
-    
-    useEffect(() => {
-        fetchBooks();
-    }, []);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => { fetchBooks(); }, [refreshKey]);
 
     async function fetchBooks() {
-        const data = await getBooksApi();
-        setBooks(data.data || data); // Sécurité selon le format de ton axiosClient
+        setLoading(true);
+        try {
+            const data = await getBooksApi();
+            setBooks(data.data || data);
+        } catch (error) {
+            console.error("Erreur chargement:", error);
+        } finally {
+            setLoading(false);
+        }
     }
 
-    // AJOUT : La fonction pour gérer le clic sur supprimer
     async function handleDelete(id) {
         if (window.confirm("Voulez-vous supprimer ce livre ?")) {
             try {
                 await deleteBookApi(id);
-                // On retire le livre de l'état local pour qu'il disparaisse de l'écran
-                setBooks(books.filter(b => (b._id || b.id) !== id));
+                setBooks(prev => prev.filter(b => (b._id || b.id) !== id));
             } catch (error) {
                 console.error("Erreur lors de la suppression:", error);
+                alert("Erreur lors de la suppression.");
             }
         }
     }
 
+    if (loading) {
+        return (
+            <div className="flex justify-center items-center py-12">
+                <Loader className="w-8 h-8 animate-spin text-blue-600" />
+            </div>
+        );
+    }
+
+    if (books.length === 0) {
+        return (
+            <div className="text-center py-12">
+                <p className="text-gray-500">Aucun livre disponible pour le moment.</p>
+            </div>
+        );
+    }
+
     return (
-        <>
-            {/* On ajoute la prop onDelete ici */}
-            {books.map(b => (
-                <Bookcard key={b._id || b.id} book={b} onDelete={handleDelete}/>
-            ))}
-        </>
+        <div className="space-y-4">
+            <div className="flex justify-end">
+                <button onClick={fetchBooks} className="btn-secondary flex items-center gap-2">
+                    <RefreshCcw className="w-4 h-4" />
+                    <span>Rafraîchir</span>
+                </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {books.map(b => (
+                    <Bookcard key={b._id || b.id} book={b} onDelete={handleDelete} />
+                ))}
+            </div>
+        </div>
     );
 }
 

@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-import "./App.css";
 import { Routes, Route } from 'react-router-dom';
 
 // Importation des composants de mise en page

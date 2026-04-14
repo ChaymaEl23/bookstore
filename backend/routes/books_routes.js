@@ -1,7 +1,7 @@
 import express from 'express';
-import { getAllBooks, addBook, deleteBook } from '../controllers/books_controllers.js';
-// Importation des middlewares de sécurité
-import { requireKeycloakAuth, requireRole } from '../middleware/authMiddleware.js';
+import { getAllBooks, getBookById, addBook, deleteBook, updateBook } from '../controllers/books_controllers.js';
+//                                                ↑ Ajoutez updateBook ici
+import { requireKeycloakAuth, requireRole } from '../Middleware/authMiddleware.js';
 
 const router = express.Router();
 
@@ -10,7 +10,9 @@ router.use(requireKeycloakAuth);
 
 // 2. Routes accessibles par tout utilisateur connecté (CLIENT ou ADMIN)
 router.get("/", getAllBooks);
+router.get("/:id", getBookById);
 router.post("/", addBook);
+router.put("/:id", updateBook);  // Maintenant updateBook est défini
 
 // 3. Route protégée : Seul l'ADMIN peut supprimer un livre
 router.delete("/:id", requireRole("ADMIN"), deleteBook);

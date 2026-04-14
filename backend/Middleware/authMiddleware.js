@@ -1,12 +1,12 @@
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { jwtVerify } from "jose";
+import { webcrypto } from "node:crypto";
 
-const KEYCLOAK_URL = "http://localhost:8080";
-const REALM = "bookstore-realm"; 
+if (!globalThis.crypto) {
+    globalThis.crypto = webcrypto;
+}
 
-// Configuration pour récupérer les clés publiques de Keycloak
-const jwks = createRemoteJWKSet(
-    new URL(`${KEYCLOAK_URL}/realms/${REALM}/protocol/openid-connect/certs`)
-);
+const JWT_SECRET = process.env.SECRET_KEY || "dev-secret-change-me";
+const secret = new TextEncoder().encode(JWT_SECRET);
 
 // 1. Middleware pour vérifier si l'utilisateur est connecté (Token valide)
 export async function requireKeycloakAuth(req, res, next) {
@@ -18,21 +18,20 @@ export async function requireKeycloakAuth(req, res, next) {
             return res.status(401).json({ message: "Missing token" });
         }
 
-        const { payload } = await jwtVerify(token, jwks, {
-            issuer: `${KEYCLOAK_URL}/realms/${REALM}`,
-        });
+        const { payload } = await jwtVerify(token, secret);
 
         // On stocke les infos de l'utilisateur (id, rôles, etc.) dans req.user
         req.user = payload; 
         next();
     } catch (e) {
-        console.error("Auth Error:", e.message);
+        console.error("Auth Error:", e?.message || e);
         return res.status(401).json({ message: "Invalid token" });
     }
 }
 
 // 2. Middleware pour vérifier si l'utilisateur a un rôle spécifique (ex: ADMIN)
 // J'ai gardé une seule version ici pour éviter l'erreur de duplication
+// Au lieu d'avoir requireRole défini deux fois, gardez UNE SEULE version :
 export function requireRole(role) {
     return (req, res, next) => {
         const roles = req.user?.realm_access?.roles || [];

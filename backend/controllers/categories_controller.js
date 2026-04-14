@@ -21,3 +21,16 @@ export async function addCategory(req, res) {
         res.status(500).json({ message: "Erreur lors de l'ajout", error });
     }
 }
+
+export async function deleteCategory(req, res) {
+    try {
+        const { id } = req.params;
+        const deleted = await Category.findByIdAndDelete(id);
+        if (!deleted) {
+            return res.status(404).json({ message: "Catégorie non trouvée" });
+        }
+        res.status(200).json({ message: "Catégorie supprimée" });
+    } catch (error) {
+        res.status(500).json({ message: "Erreur lors de la suppression", error });
+    }
+}

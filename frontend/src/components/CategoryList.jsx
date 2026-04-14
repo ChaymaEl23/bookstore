@@ -1,30 +1,27 @@
-import { useEffect, useState } from "react";
-// Importez le nom exact avec "Api" à la fin
-import { getCategoriesApi } from "../api/CategoriesApi"; 
+import { useEffect, useState, useCallback } from "react";
+import { getCategoriesApi } from "../api/categoriesApi";  // ← BUG CORRIGÉ (minuscule)
 
 function CategoryList() {
     const [categories, setCategories] = useState([]);
 
-    useEffect(() => {
-        fetchCategories();
+    const fetchCategories = useCallback(async () => {
+        try {
+            const resp = await getCategoriesApi();
+            setCategories(resp.data || resp);
+        } catch (error) {
+            console.error("Erreur lors du chargement:", error);
+        }
     }, []);
 
-    async function fetchCategories() {
-        try {
-            // Appelez la fonction avec le nom exact
-            const resp = await getCategoriesApi(); 
-            setCategories(resp.data);
-        } catch (error) {
-            console.error("Erreur lors du chargement", error);
-        }
-    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    useEffect(() => { fetchCategories(); }, [fetchCategories]);
 
     return (
-        <div>
+        <ul className="categories-list">
             {categories.map(c => (
-                <div key={c._id || c.id}>{c.name}</div>
+                <li key={c._id || c.id} className="category-item">📁 {c.name}</li>
             ))}
-        </div>
+        </ul>
     );
 }
 

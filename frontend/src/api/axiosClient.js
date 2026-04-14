@@ -1,16 +1,17 @@
 import axios from "axios";
-import keycloak from "../auth/keycloak"; // Vérifie que le chemin est correct
+import { getToken } from "../auth/jwtAuth";
 
 const http = axios.create({
   baseURL: "http://localhost:5000",
 });
 
-// Cet intercepteur est la "clé" : il ajoute le Token automatiquement
 http.interceptors.request.use(
-  (config) => {
-    if (keycloak && keycloak.token) {
-      // On ajoute l'autorisation dans les headers de la requête
-      config.headers.Authorization = `Bearer ${keycloak.token}`;
+  async (config) => {
+    const accessToken = getToken();
+    if (accessToken) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
+    } else if (config.headers?.Authorization) {
+      delete config.headers.Authorization;
     }
     return config;
   },

@@ -1,14 +1,13 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
-import App from "./App.jsx";
-import KeycloakProvider from "./auth/KeycloakProvider.jsx";
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import App from './App.jsx'
+import './index.css' // ← Important
 
-// On retire StrictMode pour éviter la double initialisation de Keycloak
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <KeycloakProvider>
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
     <BrowserRouter>
       <App />
     </BrowserRouter>
-  </KeycloakProvider>
-);
+  </React.StrictMode>,
+)
